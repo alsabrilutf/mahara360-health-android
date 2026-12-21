@@ -1,0 +1,24 @@
+name: Build APKs
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o mahara360-health-android.zip -d project
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v3
+        with: {gradle-version: '8.7'}
+      - working-directory: project
+        run: gradle wrapper --gradle-version 8.7
+      - working-directory: project
+        run: ./gradlew assembleCustomerDebug assemblePharmacyDebug assembleCourierDebug assembleAdminDebug
+      - run: |
+          mkdir -p apks
+          cp project/app/build/outputs/apk/customer/debug/*.apk apks/mahara-health-customer.apk
+          cp project/app/build/outputs/apk/pharmacy/debug/*.apk apks/mahara-health-pharmacy.apk
+          cp project/app/build/outputs/apk/courier/debug/*.apk apks/mahara-health-courier.apk
+          cp project/app/build/outputs/apk/admin/debug/*.apk apks/mahara-health-admin.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: mahara360-health-apks, path: apks/*.apk}
