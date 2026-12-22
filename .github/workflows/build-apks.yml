@@ -12,7 +12,7 @@ jobs:
       - name: Unzip Android project
         run: |
           mkdir -p project
-          unzip -o mahara360-health-android.zip -d project
+          unzip -o "mahara360-health-android (1).zip" -d project
           find project -maxdepth 3 -name "settings.gradle*" -print
 
       - uses: actions/setup-java@v4
